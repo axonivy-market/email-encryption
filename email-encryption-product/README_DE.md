@@ -1,92 +1,129 @@
-# E-Mail Encryption Demo
+# E-Mail-Verschlüsselungs-Demo
 
-Axon Ivy's E-Mail Encryption-Utility zeigt Dir eine Beispielimplementierung zum Senden verschlüsselter E-Mails aus jedem Geschäftsprozess. 
+Das E-Mail-Verschlüsselungsprogramm von Axon Ivy bietet Ihnen eine
+Beispielimplementierung für das Versenden verschlüsselter E-Mails aus beliebigen
+Geschäftsprozessen.
 
-Dieses Market-Item:
+Dieser Marktartikel:
 
-- gibt Dir eine Vorlage zum Senden verschlüsselter E-Mails über ein vorkonfiguriertes Formular.
-- basiert auf der OpenSSL-Bibliothek mit Open-Source-Implementierungen der SSL- und TLS-Protokolle.
+- bietet Ihnen eine Vorlage zum Versenden verschlüsselter E-Mails über ein
+  vorkonfiguriertes Formular.
+- basiert auf der OpenSSL-Bibliothek, die Open-Source-Implementierungen der SSL-
+  und TLS-Protokolle enthält.
 
 ## Demo
 
-In dieser Demo-Anwendung kannst Du direkt aus Deinem UI-Formular in einem Deiner Geschäftsprozesse verschlüsselte E-Mails senden.
+In dieser Demo-Anwendung können Sie verschlüsselte E-Mails direkt aus Ihrem
+UI-Formular in jedem Ihrer Geschäftsprozesse versenden.
 
-![Verschlüsselte E-Mail Screenshot](EncryptedEmailDemo.png "Verschlüsselte E-Mail Screenshot")
+![Screenshot der verschlüsselten E-Mail](EncryptedEmailDemo.png "Screenshot der
+verschlüsselten E-Mail")
 
-1. Starte den `SendEncryptedEmail`-Prozess.
+1. Starten Sie den Prozess „SendEncryptedEmail”.
 
-2. Fülle das E-Mail-Formular aus.
+2. Füllen Sie das E-Mail-Formular aus.
 
-3. Setze den öffentlichen Schlüssel des Empfängers.
+3. Legen Sie den öffentlichen Schlüssel des Empfängers fest.
 
-4. Sende die E-Mail.
+4. Senden Sie die E-Mail.
 
 ## Setup
 
-### Erstelle ein selbst signiertes S/MIME-Zertifikat
+### Erstellen Sie ein selbstsigniertes S/MIME-Zertifikat.
 
-Zuerst musst Du OpenSSL unter Windows installieren. Du kannst die Bibliothek hier herunterladen: [OpenSSL](http://gnuwin32.sourceforge.net/packages/openssl.htm)
+Zunächst müssen Sie OpenSSL unter Windows installieren. Sie können die
+Bibliothek hier herunterladen:
+[OpenSSL](http://gnuwin32.sourceforge.net/packages/openssl.htm)
 
-Alle Befehle sollten über die Eingabeaufforderung im Installationsverzeichnis im BIN-Ordner ausgeführt werden:
+Alle Befehle sollten über die Eingabeaufforderung im Installationsverzeichnis im
+Ordner „BIN” ausgeführt werden:
 
 ```
 C:\OpenSSL-Win64\bin
 ```
 
-Zuerst erstellen wir ein selbst signiertes Zertifikat und eine private Autorität, gültig für 365 Tage:
+Zunächst erstellen wir ein selbstsigniertes Zertifikat und eine private
+Zertifizierungsstelle mit einer Gültigkeit von 365 Tagen:
 
 ```
 openssl req -x509 -newkey rsa:4096 -keyout encrypted.email.key -out encrypted.email.crt -sha256 -days 365
 ```
 
-Fülle alle Informationen im Wizard aus, um das Zertifikat mit dem privaten Schlüsselpasswort zu erstellen:
+Geben Sie alle Informationen im Assistenten ein, um das Zertifikat mit dem
+Passwort für den privaten Schlüssel zu erstellen:
 
-![Open SSL Befehl](OpenSSL.png "Open SSL Befehl")
+![Open SSL-Befehl](OpenSSL.png "Öffnen Sie den SSL-Befehl.")
 
-Jetzt hast Du ein selbst signiertes Zertifikat mit der privaten Autorität erstellt, aber MS Outlook, Thunderbird und andere E-Mail-Clients verwenden das `p12`-Zertifikatsformat. Lass uns daher diese Art von Zertifikat erstellen:
+Sie haben nun ein selbstsigniertes Zertifikat mit der privaten Behörde erstellt,
+aber MS Outlook, Thunderbird und andere E-Mail-Clients verwenden das Zertifikat
+im Stil „ `p12` ”. Erstellen wir daher ein solches Zertifikat:
 
 ```
 openssl pkcs12 -export -inkey encrypted.email.key -in encrypted.email.crt -out encrypted.email.p12
 ```
 
-Gib das Passwort ein, das Du für den privaten Schlüssel erstellt hast. Jetzt hast Du alle benötigten Zertifikate. Um diesen Zertifikaten zu vertrauen, musst Du sie in Deinem E-Mail-Client installieren.
+Geben Sie das Passwort ein, das Sie für den privaten Schlüssel erstellt haben.
+Jetzt haben Sie alle erforderlichen Zertifikate. Um diese Zertifikate als
+vertrauenswürdig einzustufen, müssen Sie sie in Ihrem E-Mail-Client
+installieren.
 
-### Installiere ein S/MIME-Zertifikat für MS Outlook
+### Installieren Sie ein S/MIME-Zertifikat für MS Outlook.
 
-Die Installation des Zertifikats für MS Outlook wird hier beschrieben: [Installing an s-mime certificate with outlook](https://www.ssl.com/how-to/installing-an-s-mime-certificate-and-sending-secure-email-with-outlook-on-windows-10) 
+Die Installation des Zertifikats für MS Outlook wird hier beschrieben:
+[Installation eines S-MIME-Zertifikats mit
+Outlook](https://www.ssl.com/how-to/installing-an-s-mime-certificate-and-sending-secure-email-with-outlook-on-windows-10)
 
-1. In MS Outlook, wähle **Datei** aus dem Hauptmenü und klicke dann auf **Optionen**.
+1. Wählen Sie in MS Outlook im Hauptmenü „Datei“ und klicken Sie dann auf
+   „Optionen“.
 
-2. Wähle **Trust Center** am unteren Ende des Menüs auf der linken Seite.
+2. Wählen Sie „ **“ „Trust Center“ „** “ unten im Menü auf der linken Seite.
 
-3. Klicke auf die Schaltfläche **Trust Center Einstellungen**.
+3. Klicken Sie auf die Schaltfläche „ **Trust Center Settings“
+   (Vertrauensstellungscenter-Einstellungen) „** “ (Vertrauen für diese Website
+   gewähren).
 
-4. Wähle **E-Mail Sicherheit** aus dem Menü auf der linken Seite des **Trust Center**-Fensters. 
+4. **Wählen Sie im linken Menü des Fensters „ **Trust Center“ (** ) die Option
+   „E-Mail-Sicherheit“ (Email Security) und dann
+   „E-Mail-Sicherheitseinstellungen“ (** ) aus.
 
-![Outlook Trust Center](OutlookTrustCenter.png "Outlook Trust Center")
+![Outlook-Vertrauensstellungscenter](OutlookTrustCenter.png
+"Outlook-Sicherheitscenter")
 
-5. Klicke auf die Schaltfläche **Importieren/Exportieren** unter **Digitale IDs (Zertifikate)**.
+5. ** Klicken Sie auf die Schaltfläche „ **“ (Import/Export von Zertifikaten)
+   unter „ **“ (Zertifikate) „Digital IDs (Certificates)“ (Digitale IDs
+   (Zertifikate)) „** “ (Zertifikate).
 
-6. Stelle sicher, dass **Existierende Digitale ID aus einer Datei importieren** aktiviert ist, und klicke auf **Durchsuchen...** 
+6. Stellen Sie sicher, dass „ **“ (Bestehende digitale ID aus einer Datei
+   importieren) und „** “ (Datei auswählen) aktiviert sind, und klicken Sie dann
+   auf „ **“ (Datei auswählen) und „Browse...“ (Durchsuchen).**
 
-![Digitale ID importieren](ImportDigitalID.png "Digitale ID importieren")
+![Import Digital ID](ImportDigitalID.png "Digitale ID importieren")
 
-7. Navigiere zur PKCS#12-Datei und klicke auf **Öffnen**. Die Dateierweiterung sollte `.p12` sein.
+7. Navigieren Sie zur PKCS#12-Datei und klicken Sie dann auf „ **“ (Datei
+   hinzufügen). Öffnen Sie „** “ (Datei hinzufügen). Die Dateiendung sollte .p12
+   lauten.
 
-8. Gib das Passwort ein, das Du beim Herunterladen der PKCS#12-Datei verwendet hast, und klicke auf **OK**.
+8. Geben Sie das Passwort ein, das Sie beim Herunterladen der PKCS#12-Datei
+   verwendet haben, und klicken Sie dann auf „ **“ (OK) „** “ (OK).
 
-### Installiere ein S/MIME-Zertifikat im Thunderbird E-Mail-Client
+### Installieren Sie ein S/MIME-Zertifikat auf dem E-Mail-Client Thunderbird.
 
-1. Öffne die **Kontoeinstellungen**.
+1. Öffnen Sie **Kontoeinstellungen**.
 
-2. Wähle **End-To-End Verschlüsselung**.
+2. Wählen Sie „ **“ (End-to-End-Verschlüsselung) „** “ (Verschlüsselte Dateien).
 
-3. Klicke auf **S/MIME-Zertifikate verwalten**.
+3. Klicken Sie auf „ **“ (S/MIME-Zertifikate verwalten) „** “
+   (S/MIME-Zertifikate verwalten).
 
-![Thunderbird Zertifikatsmanager](ThunderbirdCertificateManager.png "Thunderbird Zertifikatsmanager")
+![Thunderbird-Zertifikatsmanager](ThunderbirdCertificateManager.png
+"Thunderbird-Zertifikatsmanager")
 
-4. Klicke auf **Importieren...**.
+4. Klicken Sie auf „ **“ Importieren...**.
 
-5. Navigiere zur PKCS#12-Datei und klicke auf **Öffnen**. Die Dateierweiterung sollte `.p12` sein.
+5. Navigieren Sie zur PKCS#12-Datei und klicken Sie dann auf „ **“
+   (PKCS#12-Datei öffnen). Öffnen Sie „** “ (PKCS#12-Datei). Die
+   Dateinamenerweiterung sollte „ `.p12“ lauten.`.
 
-6. Gib das Passwort ein, das Du beim Herunterladen der `PKCS#12`-Datei verwendet hast, und klicke auf **OK**.
+6. Geben Sie das Passwort ein, das Sie beim Herunterladen der Datei „ `PKCS#12`
+   ” verwendet haben, und klicken Sie dann auf „ **” und „OK”**.
+
